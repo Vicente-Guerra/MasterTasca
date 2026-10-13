@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Entornos virtuales
+.venv/
+venv/
+ENV/
+env/
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Base de datos local (contiene datos reales de ventas)
+*.db
+
+# Reportes generados
+Cierre_*.xlsx
+
+# Logs
+*.log
+
+# PyInstaller
+build/
+dist/
