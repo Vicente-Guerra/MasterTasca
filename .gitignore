@@ -28,3 +28,4 @@ Cierre_*.xlsx
 # PyInstaller
 build/
 dist/
+dist_windows/
