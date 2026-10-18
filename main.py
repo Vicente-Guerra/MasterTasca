@@ -2,10 +2,19 @@
 TascaMaster - Sistema de Punto de Venta (POS) e Inventario
 Punto de entrada principal de la aplicación.
 """
+import logging
+import sys
+from pathlib import Path
+
+import tkinter as tk
 import ttkbootstrap as tb
 from ttkbootstrap.constants import LEFT, RIGHT, BOTH
 
-from config import APP_NAME, APP_VERSION, WINDOW_SIZE
+from config import APP_NAME, APP_VERSION, ASSETS_DIR, WINDOW_SIZE
+
+logger = logging.getLogger(__name__)
+
+ICON_PATH: Path = ASSETS_DIR / "logo.ico"
 from database.connection import Database
 from ui.style import aplicar_tema_personalizado
 from ui.components.sidebar import Sidebar
@@ -21,7 +30,10 @@ class TascaMasterApp(tb.Window):
             title=f"{APP_NAME} - Sistema POS v{APP_VERSION}",
             size=WINDOW_SIZE
         )
-        
+
+        # Icono de la aplicación (ventana y barra de tareas)
+        self._aplicar_icono()
+
         # Aplicar tema corporativo oscuro personalizado
         aplicar_tema_personalizado(self)
 
@@ -43,6 +55,30 @@ class TascaMasterApp(tb.Window):
 
         # Manejo de cierre de ventana
         self.protocol("WM_DELETE_WINDOW", self._on_close)
+
+    def _aplicar_icono(self) -> None:
+        """Asigna assets/logo.ico como icono de la ventana y de la barra de tareas.
+
+        En Windows se usa iconbitmap (soporte nativo .ico); en Linux/macOS Tk
+        no lee .ico, por lo que se convierte a PhotoImage vía Pillow y se
+        aplica con iconphoto.
+        """
+        if not ICON_PATH.is_file():
+            logger.warning("No se encontró el icono de la aplicación: %s", ICON_PATH)
+            return
+
+        try:
+            if sys.platform == "win32":
+                self.iconbitmap(str(ICON_PATH))
+                return
+
+            from PIL import Image, ImageTk
+
+            with Image.open(ICON_PATH) as imagen:
+                self._icono_app = ImageTk.PhotoImage(imagen)
+            self.iconphoto(True, self._icono_app)
+        except (tk.TclError, OSError) as exc:
+            logger.error("No se pudo aplicar el icono %s: %s", ICON_PATH, exc)
 
     def _sincronizar_tasa_api_al_iniciar(self):
         """Consulta en segundo plano ve.dolarapi.com para actualizar exclusivamente la tasa oficial del BCV."""

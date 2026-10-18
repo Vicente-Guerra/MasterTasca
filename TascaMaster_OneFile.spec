@@ -64,6 +64,7 @@ exe = EXE(
     upx_exclude=[],
     runtime_tmpdir=None,
     console=False,  # Sin consola de terminal
+    icon='assets/logo.ico',  # Icono del ejecutable en Windows
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,
